@@ -22,3 +22,6 @@ models/*.joblib
 
 # Local secrets
 .env
+
+# Generated model artifacts at any project depth
+**/models/*.joblib

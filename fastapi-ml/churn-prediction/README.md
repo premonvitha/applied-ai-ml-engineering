@@ -24,6 +24,16 @@ The dataset is a single snapshot with one row per customer. The project predicts
 - pytest and FastAPI `TestClient` for API tests
 - Visual Studio Code on Windows for development
 
+## User interface preview
+
+### Model prediction
+
+![ChurnLens model prediction output](docs/images/model_prediction_output.png)
+
+### Prediction history database
+
+![SQLite prediction history](docs/images/database.png)
+
 ## Request flow
 
 1. The browser form collects 19 customer features and sends JSON to `POST /predict`.
@@ -118,7 +128,7 @@ The script writes generated artifacts to `models/`:
 
 ## Windows setup in VS Code
 
-Open `E:\FAST_API\fast-api` as a folder in Visual Studio Code. Open **Terminal → New Terminal** and use PowerShell.
+Open `E:\FAST_API\fast-api\Fast-Api-ML\churn-app` as a folder in Visual Studio Code. Open **Terminal → New Terminal** and use PowerShell.
 
 Create and activate a virtual environment in the project folder:
 
@@ -210,7 +220,7 @@ The tests cover the health route, prediction response and persistence, invalid c
 ## Project layout
 
 ```text
-fast-api/
+churn-app/
 ├── App/
 │   ├── index.html
 │   └── main.py
@@ -225,3 +235,4 @@ fast-api/
 ├── requirements.txt
 └── README.md
 ```
+
