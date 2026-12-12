@@ -1,0 +1,330 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1020" />
+  <title>ChurnLens | Customer Risk Explorer</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --page: #080c17;
+      --panel: #111827;
+      --panel-soft: #151e30;
+      --line: #243147;
+      --text: #edf3ff;
+      --muted: #91a0b8;
+      --accent: #7c9cff;
+      --accent-2: #43d6b5;
+      --danger: #ff7d8d;
+      --shadow: 0 24px 70px #0007;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(ellipse at 12% 0%, #192846 0, transparent 38%), var(--page);
+      color: var(--text);
+      font: 15px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, input, select { font: inherit; }
+    .shell { width: min(1180px, calc(100% - 40px)); margin: 0 auto; }
+    header { height: 82px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #ffffff12; }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 750; letter-spacing: -.03em; font-size: 18px; }
+    .brand-mark { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px; color: #08111e; background: linear-gradient(135deg, var(--accent), var(--accent-2)); font-weight: 900; }
+    .brand small { display: block; color: var(--muted); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; }
+    .status { display: inline-flex; align-items: center; gap: 8px; color: #b7c6da; font-size: 12px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #e7b75d; box-shadow: 0 0 12px #e7b75d77; }
+    .status.online .dot { background: var(--accent-2); box-shadow: 0 0 12px #43d6b577; }
+    .status.offline .dot { background: var(--danger); box-shadow: 0 0 12px #ff7d8d77; }
+    main { padding: 50px 0 64px; }
+    .intro { margin-bottom: 30px; }
+    .eyebrow { color: var(--accent-2); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; font-weight: 750; }
+    h1 { font-size: clamp(30px, 4vw, 43px); line-height: 1.1; letter-spacing: -.045em; margin: 10px 0 12px; }
+    .intro p { color: var(--muted); margin: 0; max-width: 690px; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, .75fr); gap: 20px; align-items: start; }
+    .card { background: linear-gradient(150deg, #131c2d, #0f1726); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); }
+    .form-card { padding: 24px; }
+    .card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+    h2 { font-size: 16px; letter-spacing: -.02em; margin: 0 0 5px; }
+    .sub { color: var(--muted); font-size: 12px; margin: 0; }
+    .step { font-size: 11px; color: #b7c7e1; background: #202c43; border: 1px solid #31415d; padding: 6px 10px; border-radius: 999px; white-space: nowrap; }
+    .section-title { display: flex; align-items: center; gap: 10px; color: #dce7f8; font-size: 12px; text-transform: uppercase; letter-spacing: .1em; font-weight: 700; margin: 24px 0 14px; }
+    .section-title::after { content: ""; height: 1px; background: var(--line); flex: 1; }
+    .fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .field { min-width: 0; }
+    label { display: block; color: #becbe0; font-size: 12px; margin-bottom: 7px; }
+    input, select { width: 100%; height: 42px; color: var(--text); background: #0b1220; border: 1px solid #2b3950; border-radius: 9px; padding: 0 11px; outline: none; }
+    input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px #7c9cff22; }
+    select option { background: #111827; }
+    .hint { color: #72829c; font-size: 10px; margin-top: 5px; }
+    .actions { display: flex; align-items: center; gap: 12px; margin-top: 24px; }
+    .primary { border: 0; border-radius: 10px; padding: 12px 18px; color: #08111e; background: linear-gradient(110deg, #8ba6ff, #53ddc2); font-weight: 800; cursor: pointer; box-shadow: 0 8px 24px #5c9fff22; }
+    .primary:hover { filter: brightness(1.07); transform: translateY(-1px); }
+    .primary:disabled { opacity: .65; cursor: wait; transform: none; }
+    .secondary { border: 1px solid #2b3950; background: transparent; color: #bac8df; border-radius: 10px; padding: 11px 14px; cursor: pointer; }
+    .side { display: grid; gap: 16px; }
+    .result-card { padding: 22px; min-height: 260px; }
+    .result-label { color: var(--muted); text-transform: uppercase; letter-spacing: .11em; font-size: 10px; font-weight: 750; }
+    .result-empty { margin-top: 30px; color: #72829c; text-align: center; padding: 26px 14px; border: 1px dashed #33425b; border-radius: 14px; }
+    .result-empty .spark { font-size: 26px; margin-bottom: 8px; color: var(--accent); }
+    .result-content { display: none; margin-top: 20px; }
+    .risk-row { display: flex; align-items: center; justify-content: space-between; }
+    .risk { font-size: 27px; font-weight: 800; letter-spacing: -.04em; text-transform: capitalize; }
+    .risk.high { color: var(--danger); }
+    .risk.low { color: var(--accent-2); }
+    .percent { font-size: 25px; font-weight: 750; }
+    .meter { height: 8px; background: #263248; border-radius: 99px; margin: 16px 0 8px; overflow: hidden; }
+    .meter-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--accent-2), #ffbb72, var(--danger)); border-radius: inherit; transition: width .5s ease; }
+    .meter-labels { display: flex; justify-content: space-between; color: #75849a; font-size: 10px; }
+    .result-meta { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+    .error { display: none; color: #ffc1c8; background: #431d2a; border: 1px solid #7a3545; padding: 11px 12px; border-radius: 9px; margin-top: 14px; font-size: 12px; white-space: pre-wrap; }
+    .history-card { padding: 22px; margin-top: 20px; overflow: hidden; }
+    .history-scroll { overflow-x: auto; margin-top: 14px; }
+    .history-table { width: 100%; border-collapse: collapse; min-width: 540px; text-align: left; }
+    .history-table th { color: #8292aa; font-size: 10px; letter-spacing: .09em; text-transform: uppercase; font-weight: 700; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+    .history-table td { color: #d4deed; font-size: 12px; padding: 12px; border-bottom: 1px solid #ffffff0b; }
+    .history-table tr:last-child td { border-bottom: 0; }
+    .history-empty { color: var(--muted); font-size: 12px; padding: 18px 0 4px; }
+    .risk-pill { display: inline-block; padding: 4px 8px; border-radius: 99px; font-size: 10px; text-transform: uppercase; font-weight: 800; }
+    .risk-pill.high { color: #ff9aa6; background: #4b2631; }
+    .risk-pill.low { color: #67dfc1; background: #173c36; }
+    .info-card { padding: 20px; }
+    .info-card p { color: var(--muted); font-size: 12px; margin: 9px 0 0; }
+    .info-list { display: grid; gap: 12px; margin-top: 17px; }
+    .info-item { display: flex; gap: 10px; color: #bdcbe0; font-size: 11px; }
+    .info-num { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 7px; color: var(--accent-2); background: #16352f; font-size: 10px; font-weight: 800; flex: none; }
+    footer { color: #66758d; font-size: 10px; padding: 18px 0 30px; border-top: 1px solid #ffffff10; }
+    @media (max-width: 820px) { .layout { grid-template-columns: 1fr; } .side { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 580px) { .shell { width: min(100% - 24px, 1180px); } main { padding-top: 34px; } .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } .side { grid-template-columns: 1fr; } .form-card { padding: 17px; } header { height: 68px; } }
+    @media (max-width: 390px) { .fields { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="brand"><div class="brand-mark">C</div><div>ChurnLens<small>Customer risk explorer</small></div></div>
+      <div class="status" id="api-status" role="status" aria-live="polite"><span class="dot"></span><span id="api-status-text">Checking API…</span></div>
+    </header>
+
+    <main>
+      <section class="intro">
+        <div class="eyebrow">Machine learning demo · Telco sample</div>
+        <h1>Understand customer churn risk.</h1>
+        <p>Enter a customer profile to estimate churn probability with a trained classification pipeline. Use the result to explore how customer attributes move the model’s score.</p>
+      </section>
+
+      <div class="layout">
+        <section class="card form-card">
+          <div class="card-heading">
+            <div><h2>Customer profile</h2><p class="sub">Fields mirror the IBM Telco sample dataset.</p></div>
+            <span class="step">19 features</span>
+          </div>
+          <form id="customer-form">
+            <div class="section-title">Account profile</div>
+            <div class="fields">
+              <div class="field"><label for="gender">Gender</label><select id="gender" name="gender"><option>Female</option><option>Male</option></select></div>
+              <div class="field"><label for="SeniorCitizen">Senior citizen</label><select id="SeniorCitizen" name="SeniorCitizen"><option value="0">No</option><option value="1">Yes</option></select></div>
+              <div class="field"><label for="Partner">Has partner</label><select id="Partner" name="Partner"><option>Yes</option><option>No</option></select></div>
+              <div class="field"><label for="Dependents">Has dependents</label><select id="Dependents" name="Dependents"><option>No</option><option>Yes</option></select></div>
+              <div class="field"><label for="tenure">Tenure (months)</label><input id="tenure" name="tenure" type="number" min="0" max="100" value="12" required /></div>
+              <div class="field"><label for="Contract">Contract</label><select id="Contract" name="Contract"><option>Month-to-month</option><option>One year</option><option>Two year</option></select></div>
+            </div>
+
+            <div class="section-title">Services</div>
+            <div class="fields">
+              <div class="field"><label for="PhoneService">Phone service</label><select id="PhoneService" name="PhoneService"><option>Yes</option><option>No</option></select></div>
+              <div class="field"><label for="MultipleLines">Multiple lines</label><select id="MultipleLines" name="MultipleLines"><option>No</option><option>Yes</option><option>No phone service</option></select></div>
+              <div class="field"><label for="InternetService">Internet service</label><select id="InternetService" name="InternetService"><option>DSL</option><option>Fiber optic</option><option>No</option></select></div>
+              <div class="field"><label for="OnlineSecurity">Online security</label><select id="OnlineSecurity" name="OnlineSecurity"><option>No</option><option>Yes</option><option>No internet service</option></select></div>
+              <div class="field"><label for="OnlineBackup">Online backup</label><select id="OnlineBackup" name="OnlineBackup"><option>Yes</option><option>No</option><option>No internet service</option></select></div>
+              <div class="field"><label for="DeviceProtection">Device protection</label><select id="DeviceProtection" name="DeviceProtection"><option>No</option><option>Yes</option><option>No internet service</option></select></div>
+              <div class="field"><label for="TechSupport">Tech support</label><select id="TechSupport" name="TechSupport"><option>No</option><option>Yes</option><option>No internet service</option></select></div>
+              <div class="field"><label for="StreamingTV">Streaming TV</label><select id="StreamingTV" name="StreamingTV"><option>No</option><option>Yes</option><option>No internet service</option></select></div>
+              <div class="field"><label for="StreamingMovies">Streaming movies</label><select id="StreamingMovies" name="StreamingMovies"><option>No</option><option>Yes</option><option>No internet service</option></select></div>
+            </div>
+
+            <div class="section-title">Billing</div>
+            <div class="fields">
+              <div class="field"><label for="PaperlessBilling">Paperless billing</label><select id="PaperlessBilling" name="PaperlessBilling"><option>Yes</option><option>No</option></select></div>
+              <div class="field"><label for="PaymentMethod">Payment method</label><select id="PaymentMethod" name="PaymentMethod"><option>Electronic check</option><option>Mailed check</option><option>Bank transfer (automatic)</option><option>Credit card (automatic)</option></select></div>
+              <div class="field"><label for="MonthlyCharges">Monthly charges</label><input id="MonthlyCharges" name="MonthlyCharges" type="number" min="0" step="0.01" value="65.50" required /></div>
+              <div class="field"><label for="TotalCharges">Total charges</label><input id="TotalCharges" name="TotalCharges" type="number" min="0" step="0.01" value="786.00" required /><div class="hint">Usually monthly charges × tenure, approximately.</div></div>
+            </div>
+            <div class="actions">
+              <button class="primary" id="submit-button" type="submit">Estimate churn risk <span aria-hidden="true">→</span></button>
+              <button class="secondary" type="reset">Reset form</button>
+            </div>
+            <div class="error" id="error-box" role="alert"></div>
+          </form>
+        </section>
+
+        <aside class="side">
+          <section class="card result-card" aria-live="polite">
+            <div class="result-label">Model assessment</div>
+            <div class="result-empty" id="result-empty"><div class="spark">✳</div>Submit a customer profile to see the model result.</div>
+            <div class="result-content" id="result-content">
+              <div class="risk-row"><span class="risk" id="risk-label">Low risk</span><span class="percent" id="probability-label">0%</span></div>
+              <div class="meter"><div class="meter-fill" id="meter-fill"></div></div>
+              <div class="meter-labels"><span>0% probability</span><span>100%</span></div>
+              <div class="result-meta" id="result-meta"></div>
+            </div>
+          </section>
+          <section class="card info-card">
+            <h2>How this demo works</h2>
+            <p>FastAPI validates your inputs, then sends the feature row through the saved scikit-learn pipeline.</p>
+            <div class="info-list">
+              <div class="info-item"><span class="info-num">01</span><span>Form values become a JSON request.</span></div>
+              <div class="info-item"><span class="info-num">02</span><span>The API validates types and allowed categories.</span></div>
+              <div class="info-item"><span class="info-num">03</span><span>The model returns a churn probability.</span></div>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </main>
+      <section class="card history-card">
+        <div class="card-heading">
+          <div><h2>Recent assessments</h2><p class="sub">Latest predictions saved in the local SQLite database.</p></div>
+          <button class="secondary" id="refresh-history" type="button">Refresh</button>
+        </div>
+        <div class="history-empty" id="history-empty">Loading prediction history…</div>
+        <div class="history-scroll" id="history-scroll" hidden>
+          <table class="history-table">
+            <thead><tr><th>Time</th><th>Tenure</th><th>Contract</th><th>Monthly charges</th><th>Churn probability</th><th>Risk</th></tr></thead>
+            <tbody id="history-body"></tbody>
+          </table>
+        </div>
+      </section>    <footer>Educational portfolio project · IBM Telco Customer Churn sample · The estimate is not a guarantee of future behavior.</footer>
+  </div>
+
+  <script>
+    const form = document.getElementById("customer-form");
+    const submitButton = document.getElementById("submit-button");
+    const errorBox = document.getElementById("error-box");
+    const resultEmpty = document.getElementById("result-empty");
+    const resultContent = document.getElementById("result-content");
+    const apiStatus = document.getElementById("api-status");
+    const apiStatusText = document.getElementById("api-status-text");
+    const historyEmpty = document.getElementById("history-empty");
+    const historyScroll = document.getElementById("history-scroll");
+    const historyBody = document.getElementById("history-body");
+
+    async function loadPredictionHistory() {
+      historyEmpty.textContent = "Loading prediction history…";
+      historyEmpty.style.display = "block";
+      historyScroll.hidden = true;
+      try {
+        const response = await fetch("/predictions?limit=10", { cache: "no-store" });
+        if (!response.ok) throw new Error("Could not load prediction history");
+        const records = await response.json();
+        historyBody.replaceChildren();
+        if (records.length === 0) {
+          historyEmpty.textContent = "No saved assessments yet. Submit a customer profile to create one.";
+          return;
+        }
+        for (const record of records) {
+          const row = document.createElement("tr");
+          const values = [
+            new Date(record.created_at).toLocaleString(),
+            `${record.tenure ?? "—"} months`,
+            record.contract ?? "—",
+            record.monthly_charges == null ? "—" : `$${Number(record.monthly_charges).toFixed(2)}`,
+            `${(Number(record.churn_probability) * 100).toFixed(1)}%`,
+          ];
+          for (const value of values) {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.appendChild(cell);
+          }
+          const riskCell = document.createElement("td");
+          const badge = document.createElement("span");
+          badge.className = `risk-pill ${record.churn_risk}`;
+          badge.textContent = record.churn_risk;
+          riskCell.appendChild(badge);
+          row.appendChild(riskCell);
+          historyBody.appendChild(row);
+        }
+        historyEmpty.style.display = "none";
+        historyScroll.hidden = false;
+      } catch (error) {
+        historyEmpty.textContent = `${error.message}. Check that the API is running.`;
+      }
+    }
+
+    document.getElementById("refresh-history").addEventListener("click", loadPredictionHistory);
+    loadPredictionHistory();
+
+    async function checkApiHealth() {
+      try {
+        const response = await fetch("/health", { cache: "no-store" });
+        const health = await response.json();
+        if (!response.ok || health.status !== "ok" || health.model_loaded !== true) {
+          throw new Error("API or model is unavailable");
+        }
+        apiStatus.className = "status online";
+        apiStatusText.textContent = "API online · model loaded";
+      } catch {
+        apiStatus.className = "status offline";
+        apiStatusText.textContent = "API unavailable";
+      }
+    }
+
+    checkApiHealth();
+    window.setInterval(checkApiHealth, 15000);
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      errorBox.style.display = "none";
+      submitButton.disabled = true;
+      submitButton.textContent = "Estimating…";
+
+      const formData = new FormData(form);
+      const payload = Object.fromEntries(formData.entries());
+      payload.SeniorCitizen = Number(payload.SeniorCitizen);
+      payload.tenure = Number(payload.tenure);
+      payload.MonthlyCharges = Number(payload.MonthlyCharges);
+      payload.TotalCharges = Number(payload.TotalCharges);
+
+      try {
+        const response = await fetch("/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await response.json();
+        if (!response.ok) {
+          const details = Array.isArray(data.detail)
+            ? data.detail.map((item) => `${item.loc.join(" → ")}: ${item.msg}`).join("\n")
+            : (data.detail || "Request failed");
+          throw new Error(details);
+        }
+
+        const probability = data.churn_probability * 100;
+        const riskLabel = document.getElementById("risk-label");
+        riskLabel.textContent = `${data.churn_risk} risk`;
+        riskLabel.className = `risk ${data.churn_risk}`;
+        document.getElementById("probability-label").textContent = `${probability.toFixed(1)}%`;
+        document.getElementById("meter-fill").style.width = `${probability}%`;
+        document.getElementById("result-meta").textContent = `${data.model} · demo threshold ${Math.round(data.threshold * 100)}%`;
+        resultEmpty.style.display = "none";
+        resultContent.style.display = "block";
+        await loadPredictionHistory();
+      } catch (error) {
+        errorBox.textContent = `Could not get a prediction. ${error.message}`;
+        errorBox.style.display = "block";
+      } finally {
+        submitButton.disabled = false;
+        submitButton.innerHTML = 'Estimate churn risk <span aria-hidden="true">→</span>';
+      }
+    });
+
+    form.addEventListener("reset", () => {
+      errorBox.style.display = "none";
+      resultContent.style.display = "none";
+      resultEmpty.style.display = "block";
+    });
+  </script>
+</body>
+</html>
+
+

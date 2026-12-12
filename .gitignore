@@ -1,0 +1,24 @@
+﻿# Python virtual environments
+.venv/
+venv/
+env/
+
+# The old environment folder currently named after the project
+Include/
+Lib/
+Scripts/
+pyvenv.cfg
+
+# Python cache and test output
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local prediction database
+*.db
+
+# Generated model artifacts (recreated by model/train_model.py)
+models/*.joblib
+
+# Local secrets
+.env
